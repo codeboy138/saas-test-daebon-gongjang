@@ -19,3 +19,32 @@
 - Node.js 설치 여부 결정 필요 (Cloudflare Pages/Workers 배포에 필요). 설치할지 JUNG님 확인 필요.
 - claude.ai 채팅 세션에서 대본 엔진 R&D용 테스트 원문(기사/썰/소재)이 필요한 상태 — 아직 미제공.
 - SYSTEM_PROMPT, 가격 정책 등 확정 사양이 claude.ai 채팅에서 넘어오면 그때 실제 코드 스캐폴딩(wrangler.toml, functions/api/generate.js, public/*.html) 시작.
+
+## 2026-08-14 (이어서) claude.ai 세션과 직접 왕복 → SPEC-v1.1 확정 → 초기 스캐폴드 구현
+
+작업 내용:
+- JUNG님 지시로 Claude Code가 claude.ai "saas따라하기" 채팅에 브라우저 자동화로 직접 메시지를 주고받으며 R&D 진행 (JUNG님 개입 없이).
+- 테스트 소재 2건("이삿짐 기사", "배달기사 갑질")으로 v1(1패스) vs 2패스 결과 비교 → 2패스가 확실히 우수함을 확인, JUNG님이 품질 우선으로 2패스 채택 판정.
+- 원가 산정 근거를 claude.ai가 재계산(Claude Sonnet 5 공식 단가 검색 반영): 1패스 약 80원, 2패스 약 155원/쇼츠 1편.
+- 최종 SPEC-v1.1.md를 claude.ai로부터 전달받아 저장 완료.
+- GitHub 저장소 연결: https://github.com/codeboy138/saas-test-daebon-gongjang (JUNG님이 직접 생성, Claude Code가 로컬 git init 후 push)
+- Cloudflare Pages 연결: JUNG님이 대시보드에서 직접 GitHub 연동 완료. 배포 URL: https://saas-test-daebon-gongjang.pages.dev (현재는 빈 화면 — 이번 커밋으로 실제 콘텐츠 반영됨)
+- Node.js 설치 승인받아 winget으로 설치 시도 → UAC 관리자 권한 승인 대기 중 (JUNG님 화면 확인 필요)
+- SPEC-v1.1 기준으로 초기 코드 스캐폴드 작성 및 GitHub push 완료:
+  - `wrangler.toml`
+  - `functions/api/generate.js` — 2패스(집필→자가채점→실패구간 재작성) 엔진, PROMPT_WRITE/JUDGE/REWRITE 전문 그대로 반영, model=claude-sonnet-5, max_tokens=16000(집필/재작성)·4000(채점), 크레딧 계산(길이 가중치 + 원문 8,000자 초과분), 캐시 컨트롤 적용
+  - `public/index.html` — 랜딩 페이지, 가격표(무료체험/베이직/프로)
+  - `public/app.html` — 생성기 UI, 실시간 글자수 표시, 길이별 소모 크레딧 표시
+
+결과 / 확인 필요한 미결 사항:
+- **KV 네임스페이스 미생성**: `wrangler.toml`의 CREDITS 바인딩 id가 placeholder 상태. JUNG님이 Cloudflare 로그인 후 `wrangler kv namespace create CREDITS` 실행 및 Cloudflare Pages 대시보드(Settings > Functions > KV namespace bindings)에서 연결 필요. Claude Code가 계정 접근 권한이 없어 대신 할 수 없음.
+- **ANTHROPIC_API_KEY 환경변수 미설정**: Cloudflare Pages 대시보드 > Settings > Environment variables에 JUNG님이 직접 등록해야 함 (서비스 운영용 별도 키, ClipStock 키와 분리 — README 참고).
+- **사용자 식별/유료 결제 연동 미구현**: SPEC-v1.1 5장 작업 목록에 레몬스퀴지 웹훅·라이선스 키 발급이 포함되어 있지 않아, 현재 코드는 클라이언트 localStorage의 임의 UUID(X-User-Key 헤더)를 사용자 식별자로 쓰는 임시 스캐폴드다. 전원이 무료체험(7일 3크레딧) 취급됨. 실제 결제 연동 설계는 SPEC에 없는 내용이라 임의로 만들지 않았음 — claude.ai 채팅 세션에 이 갭을 확인받아야 함.
+- Node.js 설치가 UAC 승인 대기로 멈춰 있어 `node --check` 문법 검증은 아직 못 함. 설치 완료되는 대로 검증 예정.
+
+다음에 필요한 것:
+1. JUNG님: Node.js 설치 UAC 승인
+2. JUNG님: Cloudflare 로그인 후 KV 네임스페이스 생성 + wrangler.toml id 갱신
+3. JUNG님: Cloudflare Pages에 ANTHROPIC_API_KEY 환경변수 등록
+4. claude.ai 채팅 세션에 결제/사용자 식별 연동 갭 확인 요청
+5. Node.js 설치 완료 후 `node --check functions/api/generate.js`로 문법 검증
