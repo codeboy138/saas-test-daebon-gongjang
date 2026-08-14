@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>대본공장 — 대본 생성기</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #151822;
+    --text: #f2f3f5;
+    --muted: #9aa1ad;
+    --accent: #ff4d4f;
+    --border: #23262f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Pretendard", "Malgun Gothic", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 100px;
+  }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 20px 0 8px; }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 14px;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .charcount { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .charcount.warn { color: var(--accent); }
+  .length-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .length-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .length-btn strong { display: block; margin-bottom: 4px; }
+  .length-btn small { color: var(--muted); }
+  .length-btn.selected { border-color: var(--accent); background: #1e1218; }
+  .submit-row { display: flex; align-items: center; gap: 16px; margin-top: 28px; }
+  button.generate {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  button.generate:disabled { opacity: 0.5; cursor: not-allowed; }
+  .quota { font-size: 13px; color: var(--muted); }
+  .result {
+    margin-top: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    display: none;
+  }
+  .error {
+    margin-top: 20px;
+    color: var(--accent);
+    font-size: 14px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>대본공장</h1>
+    <div class="sub">원문(썰·기사·자막)을 붙여넣고 길이를 고르세요.</div>
+
+    <label for="input">원문</label>
+    <textarea id="input" placeholder="갑질·반전·역전 소재의 썰이나 기사를 붙여넣으세요."></textarea>
+    <div class="charcount" id="charcount">0자</div>
+
+    <label>길이 선택</label>
+    <div class="length-options" id="lengthOptions">
+      <button type="button" class="length-btn" data-length="L30" data-credit="1">
+        <strong>쇼츠 30초</strong><small>1크레딧</small>
+      </button>
+      <button type="button" class="length-btn selected" data-length="L60" data-credit="1">
+        <strong>쇼츠 60초</strong><small>1크레딧</small>
+      </button>
+      <button type="button" class="length-btn" data-length="L3" data-credit="2">
+        <strong>롱폼 3분</strong><small>2크레딧</small>
+      </button>
+      <button type="button" class="length-btn" data-length="L8" data-credit="3">
+        <strong>롱폼 8분</strong><small>3크레딧</small>
+      </button>
+    </div>
+
+    <div class="submit-row">
+      <button class="generate" id="generateBtn">대본 생성</button>
+      <span class="quota" id="quotaInfo"></span>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <script>
+    const CHARS_PER_CREDIT_UNIT = 8000;
+
+    function getUserKey() {
+      let key = localStorage.getItem("daebon_user_key");
+      if (!key) {
+        key = crypto.randomUUID();
+        localStorage.setItem("daebon_user_key", key);
+      }
+      return key;
+    }
+
+    const input = document.getElementById("input");
+    const charcount = document.getElementById("charcount");
+    const lengthOptions = document.getElementById("lengthOptions");
+    const generateBtn = document.getElementById("generateBtn");
+    const quotaInfo = document.getElementById("quotaInfo");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+
+    let selectedLength = "L60";
+
+    function updateCharCount() {
+      const len = input.value.length;
+      const overflowUnits = Math.max(0, Math.ceil((len - CHARS_PER_CREDIT_UNIT) / CHARS_PER_CREDIT_UNIT));
+      let msg = `${len.toLocaleString()}자`;
+      if (overflowUnits > 0) {
+        msg += ` · 8,000자 초과분으로 +${overflowUnits}크레딧 추가 소모됩니다`;
+        charcount.classList.add("warn");
+      } else {
+        charcount.classList.remove("warn");
+      }
+      charcount.textContent = msg;
+    }
+
+    input.addEventListener("input", updateCharCount);
+
+    lengthOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest(".length-btn");
+      if (!btn) return;
+      document.querySelectorAll(".length-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedLength = btn.dataset.length;
+    });
+
+    async function generate() {
+      const text = input.value.trim();
+      if (!text) {
+        errorBox.textContent = "원문을 입력하세요.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "생성 중...";
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-user-key": getUserKey(),
+          },
+          body: JSON.stringify({ text, length: selectedLength }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorBox.textContent = data.error || "생성에 실패했습니다.";
+          errorBox.style.display = "block";
+          if (data.quota) {
+            quotaInfo.textContent = `잔여 크레딧: ${data.quota.remainingCredits}`;
+          }
+          return;
+        }
+
+        resultBox.textContent = data.script;
+        resultBox.style.display = "block";
+        quotaInfo.textContent = `잔여 크레딧: ${data.quota.remainingCredits} (이번 생성 ${data.quota.usedCredits}크레딧 사용, 2패스 재작성: ${data.rewritten ? "적용됨" : "미적용"})`;
+      } catch (err) {
+        errorBox.textContent = "네트워크 오류: " + err.message;
+        errorBox.style.display = "block";
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "대본 생성";
+      }
+    }
+
+    generateBtn.addEventListener("click", generate);
+    updateCharCount();
+  </script>
+</body>
+</html>

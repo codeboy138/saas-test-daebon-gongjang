@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>대본공장 — 유튜브 사이다 대본 자동 생성</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #151822;
+    --text: #f2f3f5;
+    --muted: #9aa1ad;
+    --accent: #ff4d4f;
+    --accent2: #ffb020;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Pretendard", "Malgun Gothic", sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    padding: 80px 20px 60px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    margin: 0 0 16px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px 100px;
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .plan {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid #23262f;
+  }
+  .plan.highlight { border-color: var(--accent); }
+  .plan h3 { margin: 0 0 8px; font-size: 20px; }
+  .plan .price { font-size: 32px; font-weight: 800; margin: 12px 0; }
+  .plan .price span { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .plan ul { padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .plan ul li { margin-bottom: 6px; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 40px 20px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>사이다 대본, 3분이면 나옵니다</h1>
+    <p>썰·기사·자막을 붙여넣으면 훅부터 반전까지 완성된 유튜브 쇼츠·롱폼 대본을 만들어 드립니다.</p>
+    <a class="cta" href="/app.html">무료로 3편 만들어보기</a>
+  </header>
+
+  <main>
+    <div class="plans">
+      <div class="plan">
+        <h3>무료 체험</h3>
+        <div class="price">0원 <span>/ 7일</span></div>
+        <ul>
+          <li>3크레딧 제공</li>
+          <li>쇼츠 30/60초 대본</li>
+          <li>2패스 품질 검증 포함</li>
+        </ul>
+      </div>
+      <div class="plan highlight">
+        <h3>베이직</h3>
+        <div class="price">$7.9 <span>/ 월</span></div>
+        <ul>
+          <li>30크레딧/월 (쇼츠 30편 또는 롱폼 8분 10편)</li>
+          <li>쇼츠 · 롱폼 3분 · 롱폼 8분 전체 지원</li>
+          <li>실존 인물 자동 익명화</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>프로</h3>
+        <div class="price">$22.9 <span>/ 월</span></div>
+        <ul>
+          <li>120크레딧/월 (쇼츠 120편 또는 롱폼 8분 40편)</li>
+          <li>우선 처리</li>
+          <li>모든 포맷 지원</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    대본공장 · 실제 사건을 각색한 산출물은 업로드 전 사실관계와 명예훼손 여부를 직접 확인하세요.
+  </footer>
+</body>
+</html>
