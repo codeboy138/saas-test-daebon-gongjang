@@ -49,3 +49,22 @@
 2. JUNG님: Cloudflare Pages에 ANTHROPIC_API_KEY 환경변수 등록
 3. claude.ai 채팅 세션에 결제/사용자 식별 연동 갭 확인 요청
 4. 재배포 후 사이트 정상 표시 확인
+
+## 2026-08-14 (이어서) 배포 실패 진단 및 수정, 최초 배포 성공
+
+작업 내용:
+- 배포 히스토리 확인 결과, 문서만 있던 최초 커밋(6c62cf0)만 성공했고 실제 코드가 들어간 이후 커밋들은 전부 실패("No deployment available")로 확인됨.
+- 원인 진단: `wrangler.toml`에 존재하지 않는 KV 네임스페이스 id(`REPLACE_WITH_KV_NAMESPACE_ID`)가 들어 있어 Cloudflare Pages가 배포 검증 단계에서 실패시킨 것으로 판단.
+- `wrangler.toml`에서 kv_namespaces 블록 제거 (실제 네임스페이스 생성 후 대시보드에서 바인딩하는 방식으로 변경). 커밋 후 재배포 트리거.
+- 재배포 성공 확인: https://saas-test-daebon-gongjang.pages.dev 접속 시 랜딩 페이지(가격표 3종) 정상 표시. `/app.html` 생성기 화면도 정상 표시(원문 입력창, 길이별 크레딧 표시).
+- `/api/generate` 엔드포인트에 테스트 요청 전송 → 500 오류(코드 1101, 처리되지 않은 예외) 확인. 이는 CREDITS KV 바인딩과 ANTHROPIC_API_KEY가 아직 연결되지 않아 발생하는 예상된 오류이며, 코드 자체의 결함이 아님 (env.CREDITS가 undefined라 getOrInitCredits에서 예외 발생).
+
+결과:
+- 랜딩 페이지, 생성기 화면 정적 배포 정상 확인.
+- API 함수는 배포는 됐으나 KV·API 키 미연결로 아직 실사용 불가 상태.
+
+다음에 필요한 것 (변경 없음, 재확인):
+1. JUNG님: Cloudflare 로그인 후 KV 네임스페이스 생성 + Pages 대시보드에서 CREDITS 바인딩 연결
+2. JUNG님: Cloudflare Pages에 ANTHROPIC_API_KEY 환경변수 등록
+3. 위 두 개 완료 후 `/api/generate` 재테스트하여 실제 대본 생성 확인
+4. claude.ai 채팅 세션에 결제/사용자 식별 연동 갭 확인 요청
