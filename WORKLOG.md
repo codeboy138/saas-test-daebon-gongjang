@@ -40,11 +40,12 @@
 - **KV 네임스페이스 미생성**: `wrangler.toml`의 CREDITS 바인딩 id가 placeholder 상태. JUNG님이 Cloudflare 로그인 후 `wrangler kv namespace create CREDITS` 실행 및 Cloudflare Pages 대시보드(Settings > Functions > KV namespace bindings)에서 연결 필요. Claude Code가 계정 접근 권한이 없어 대신 할 수 없음.
 - **ANTHROPIC_API_KEY 환경변수 미설정**: Cloudflare Pages 대시보드 > Settings > Environment variables에 JUNG님이 직접 등록해야 함 (서비스 운영용 별도 키, ClipStock 키와 분리 — README 참고).
 - **사용자 식별/유료 결제 연동 미구현**: SPEC-v1.1 5장 작업 목록에 레몬스퀴지 웹훅·라이선스 키 발급이 포함되어 있지 않아, 현재 코드는 클라이언트 localStorage의 임의 UUID(X-User-Key 헤더)를 사용자 식별자로 쓰는 임시 스캐폴드다. 전원이 무료체험(7일 3크레딧) 취급됨. 실제 결제 연동 설계는 SPEC에 없는 내용이라 임의로 만들지 않았음 — claude.ai 채팅 세션에 이 갭을 확인받아야 함.
-- Node.js 설치가 UAC 승인 대기로 멈춰 있어 `node --check` 문법 검증은 아직 못 함. 설치 완료되는 대로 검증 예정.
+- Node.js 설치 1차 시도 실패(MSI 오류 1603, UAC 승인 불발 추정) → JUNG님 재시도 승인 → 2차 시도 성공. v24.19.0, npm 11.17.0 설치 확인.
+- `node --check functions/api/generate.js` 문법 검증 통과.
+- JUNG님이 Cloudflare Pages 빌드 설정을 직접 수정 완료 (빌드 출력: `public`). 다만 이전 커밋들은 수정 전 설정으로 배포되어 사이트가 여전히 404 상태 — 새 커밋을 올려 재배포 트리거 예정.
 
 다음에 필요한 것:
-1. JUNG님: Node.js 설치 UAC 승인
-2. JUNG님: Cloudflare 로그인 후 KV 네임스페이스 생성 + wrangler.toml id 갱신
-3. JUNG님: Cloudflare Pages에 ANTHROPIC_API_KEY 환경변수 등록
-4. claude.ai 채팅 세션에 결제/사용자 식별 연동 갭 확인 요청
-5. Node.js 설치 완료 후 `node --check functions/api/generate.js`로 문법 검증
+1. JUNG님: Cloudflare 로그인 후 KV 네임스페이스 생성 (`wrangler kv namespace create CREDITS`) + wrangler.toml id 갱신 + Pages 대시보드에서 바인딩 연결
+2. JUNG님: Cloudflare Pages에 ANTHROPIC_API_KEY 환경변수 등록
+3. claude.ai 채팅 세션에 결제/사용자 식별 연동 갭 확인 요청
+4. 재배포 후 사이트 정상 표시 확인
