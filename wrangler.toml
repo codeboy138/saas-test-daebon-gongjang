@@ -2,12 +2,15 @@ name = "saas-test-daebon-gongjang"
 compatibility_date = "2026-08-14"
 pages_build_output_dir = "public"
 
-# KV 네임스페이스: 크레딧 잔액 저장용
-# 아직 실제 네임스페이스가 생성되지 않았습니다.
-# JUNG님이 Cloudflare 로그인 후 아래 명령으로 생성해야 합니다:
-#   wrangler kv namespace create CREDITS
-# 생성된 id를 아래에 채워 넣고, Cloudflare Pages 대시보드의
-# Settings > Functions > KV namespace bindings 에서도 CREDITS 이름으로 연결해야 합니다.
-[[kv_namespaces]]
-binding = "CREDITS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# KV 네임스페이스: 크레딧 잔액 저장용 (functions/api/generate.js 의 env.CREDITS)
+#
+# 아직 실제 네임스페이스가 생성되지 않아 여기서는 바인딩을 정의하지 않는다.
+# 존재하지 않는 placeholder id를 넣으면 Cloudflare Pages 배포가 검증 단계에서
+# 실패하는 것으로 확인되어(실제 배포 실패 재현) 제거했다.
+#
+# JUNG님이 할 일:
+#   1. Cloudflare 대시보드 > Workers & Pages > KV 에서 "CREDITS" 네임스페이스 생성
+#      (또는 로그인 후 `wrangler kv namespace create CREDITS`)
+#   2. 이 프로젝트의 Settings > Functions > KV namespace bindings 에서
+#      변수 이름 "CREDITS" 로 방금 만든 네임스페이스를 연결
+# 대시보드에서 바인딩하면 이 파일에 id를 적지 않아도 배포된 Functions에서 바로 동작한다.
